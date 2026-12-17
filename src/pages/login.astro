@@ -1,0 +1,35 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { env } from "cloudflare:workers";
+import { COOKIE, sessionToken, safeEqual } from "../lib/auth";
+export const prerender = false;
+const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
+const pw = (env as Env).APP_PASSWORD;
+let error = "";
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const given = String(form.get("password") || "");
+  if (pw && safeEqual(given, pw)) {
+    Astro.cookies.set(COOKIE, await sessionToken(pw), { path: base || "/", httpOnly: true, secure: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 14 });
+    return Astro.redirect(`${base}/`);
+  }
+  error = "That password doesn't match.";
+}
+---
+<Layout title="Sign in — Onomaris.ai MVP (test)">
+  <div class="wrap">
+    <div class="login panel">
+      <p class="mono muted">Onomaris.ai · MVP test on Webflow Cloud</p>
+      <h2>Sign in</h2>
+      {pw ? (
+        <form method="post" class="form" style="grid-template-columns:1fr">
+          <div class="f"><label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required autofocus /></div>
+          {error && <p class="err">{error}</p>}
+          <button class="btn primary" type="submit">Sign in</button>
+        </form>
+      ) : (
+        <p class="banner">This app is locked until an APP_PASSWORD secret is added to its Webflow Cloud environment.</p>
+      )}
+    </div>
+  </div>
+</Layout>
