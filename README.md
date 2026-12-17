@@ -28,10 +28,14 @@ Optional, same meaning as in the MVP: `ONOMARIS_PROMPT_FINDER_MODEL`, `ONOMARIS_
 
 ## Code map
 
-- `src/lib/stages.ts` — stage definitions (model, web search, prompt, schema), inputs, start/poll, validation, and the visibility-metric recalculation from `normalize_visibility_metrics`.
+- `src/lib/stages.ts` — stage definitions (model, web search, prompt, schema), inputs, start/poll and validation. `src/lib/metrics.ts` is the visibility-metric recalculation from `normalize_visibility_metrics`.
 - `src/lib/providers.ts` — the five benchmark collectors from `provider_evidence.py`. The browser runs them one call per request, six at a time.
 - `src/lib/prompts/` — the MVP's prompt files, unchanged.
 - `src/pages/api/` — JSON endpoints; `src/scripts/app.ts` — the interface.
+
+## Tests
+
+`npm test` runs unit tests for the metric recalculation and the output schemas (`tests/`).
 
 ## Run locally
 
